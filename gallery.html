@@ -357,7 +357,7 @@
           <button class="filter-btn active" data-filter="all">Alle</button>
           <button class="filter-btn" data-filter="new">✦ Neu</button>
           <button class="filter-btn" data-filter="available">Verfügbar</button>
-          <button class="filter-btn" data-filter="sold">Verkauft</button>
+          <button class="filter-btn" data-filter="sold">Nicht mehr verfügbar</button>
         </div>
       </div>
 
@@ -502,7 +502,7 @@ function openArModal(painting) {
   var isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
 
   var priceText = painting.sold
-    ? 'Verkauft'
+    ? 'Nicht mehr verfügbar'
     : painting.reserved
       ? 'Reserviert'
       : painting.price > 0
@@ -668,7 +668,7 @@ window.openArModal = openArModal;
       photoIndex = 0;
       detailTitle.textContent = p.title;
       detailCount.textContent = (index+1) + ' / ' + currentList.length;
-      if (p.sold) { detailPrice.textContent = 'Verkauft'; detailPrice.className = 'detail-price sold'; }
+      if (p.sold) { detailPrice.textContent = 'Nicht mehr verfügbar'; detailPrice.className = 'detail-price sold'; }
       else if (p.reserved) { detailPrice.textContent = 'Reserviert'; detailPrice.className = 'detail-price reserved'; }
       else if (p.price > 0) { detailPrice.textContent = p.price.toLocaleString('de-DE') + ' €'; detailPrice.className = 'detail-price'; }
       else { detailPrice.textContent = 'Preis auf Anfrage'; detailPrice.className = 'detail-price'; }
@@ -848,12 +848,12 @@ window.openArModal = openArModal;
         item.dataset.colors = (p.colors||[]).join(',');
         item.dataset.price  = p.price;
         item.dataset.index  = paintings.indexOf(p);
-        var priceHTML = p.sold ? '<div class="overlay-price sold">Verkauft</div>'
+        var priceHTML = p.sold ? '<div class="overlay-price sold">Nicht mehr verfügbar</div>'
           : p.reserved ? '<div class="overlay-price reserved">Reserviert</div>'
           : p.price > 0 ? '<div class="overlay-price">'+p.price.toLocaleString('de-DE')+' €</div>'
           : '<div class="overlay-price">Preis auf Anfrage</div>';
         var sizeHTML = '<div class="overlay-meta">'+p.material+(p.size?' · '+p.size:'')+' </div>';
-        item.innerHTML = (p.sold ? '<div class="sold-badge">Verkauft</div>' : p.reserved ? '<div class="reserved-badge">Reserviert</div>' : '')
+        item.innerHTML = (p.sold ? '<div class="sold-badge">Nicht mehr verfügbar</div>' : p.reserved ? '<div class="reserved-badge">Reserviert</div>' : '')
           +'<img src="images/paintings/'+p.img+'" alt="'+p.title+'" loading="lazy" />'
           +'<div class="painting-overlay"><div class="overlay-title">'+p.title+'</div>'+priceHTML+sizeHTML+'</div>';
         item.addEventListener('click', function() { openDetail(orderedPaintings, i); });

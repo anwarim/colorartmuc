@@ -25,7 +25,7 @@ function openArModal(painting) {
     + ';end;';
 
   const priceText = painting.sold
-    ? 'Verkauft'
+    ? 'Nicht mehr verfügbar'
     : painting.price > 0
       ? painting.price.toLocaleString('de-DE') + ' \u20AC'
       : 'Preis auf Anfrage';
