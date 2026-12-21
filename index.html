@@ -169,7 +169,7 @@
       if (!grid || typeof paintings === 'undefined') return;
       var latest = paintings.slice(-5).reverse();
       latest.forEach(function(p) {
-        var id = p.img.replace('.jpg', '');
+        var id = p.img.replace(/\.[^.]+$/, '');
         var div = document.createElement('div');
         div.className = 'painting';
         div.onclick = function() { window.location = 'gallery.html?painting=' + id; };

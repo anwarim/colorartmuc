@@ -6,22 +6,43 @@
 # Requires: pip install Pillow
 # ============================================================
 
-import struct, json, os, io
-from PIL import Image
+import struct, json, os, io, re
+from PIL import Image, ImageChops
 
 PAINTINGS_DIR = 'images/paintings-to-ar'
 GLB_DIR       = 'images/ar'
 MAX_DIM_PX    = 1024
 JPEG_QUALITY  = 82
 REAL_MAX_M    = 1.0
+PAINTINGS_DATA = 'js/paintings-data.js'
 
-def create_painting_glb(img_path, output_path):
+def load_painting_sizes():
+    sizes = {}
+    with open(PAINTINGS_DATA, encoding='utf-8') as data:
+        for line in data:
+            image = re.search(r'img:\s*"([^"]+)"', line)
+            size = re.search(r'size:\s*"([\d.,]+)x([\d.,]+)(?:x[\d.,]+)?\s*cm"', line)
+            if image and size:
+                sizes[image.group(1)] = tuple(float(value.replace(',', '.')) / 100 for value in size.groups())
+    return sizes
+
+def trim_white_margin(img):
+    corners = (img.getpixel((0, 0)), img.getpixel((img.width - 1, 0)),
+               img.getpixel((0, img.height - 1)), img.getpixel((img.width - 1, img.height - 1)))
+    if not all(min(corner) >= 245 for corner in corners):
+        return img
+    difference = ImageChops.difference(img, Image.new('RGB', img.size, 'white')).convert('L')
+    bounds = difference.point(lambda value: 255 if value > 30 else 0).getbbox()
+    return img.crop(bounds) if bounds else img
+
+def create_painting_glb(img_path, output_path, size_m=None):
     try:
         img = Image.open(img_path).convert('RGB')
     except Exception as e:
         print(f"  Cannot open: {e}")
         return False
 
+    img = trim_white_margin(img)
     w_px, h_px = img.size
     if max(w_px, h_px) > MAX_DIM_PX:
         ratio = MAX_DIM_PX / max(w_px, h_px)
@@ -32,11 +53,14 @@ def create_painting_glb(img_path, output_path):
     img.save(buf, format='JPEG', quality=JPEG_QUALITY)
     img_bytes = buf.getvalue()
 
-    aspect = w_px / h_px
-    if aspect >= 1:
-        w_m, h_m = REAL_MAX_M, REAL_MAX_M / aspect
+    if size_m:
+        w_m, h_m = size_m
     else:
-        w_m, h_m = REAL_MAX_M * aspect, REAL_MAX_M
+        aspect = w_px / h_px
+        if aspect >= 1:
+            w_m, h_m = REAL_MAX_M, REAL_MAX_M / aspect
+        else:
+            w_m, h_m = REAL_MAX_M * aspect, REAL_MAX_M
     w, h = w_m / 2, h_m / 2
 
     # XY plane, normal facing -Z (toward camera when placed on wall)
@@ -105,6 +129,7 @@ def create_painting_glb(img_path, output_path):
 
 if __name__ == '__main__':
     os.makedirs(GLB_DIR, exist_ok=True)
+    sizes = load_painting_sizes()
     paintings = sorted([f for f in os.listdir(PAINTINGS_DIR) if f.lower().endswith(('.jpg','.jpeg','.png'))])
     print(f"Generating {len(paintings)} GLB files...\n")
     ok = 0
@@ -112,7 +137,7 @@ if __name__ == '__main__':
         glb_name = os.path.splitext(fname)[0] + '.glb'
         glb_path = os.path.join(GLB_DIR, glb_name)
         print(f"[{i}/{len(paintings)}] {fname} -> {glb_name}", end='  ')
-        size = create_painting_glb(os.path.join(PAINTINGS_DIR, fname), glb_path)
+        size = create_painting_glb(os.path.join(PAINTINGS_DIR, fname), glb_path, sizes.get(fname))
         if size:
             print(f"OK {size//1024}KB")
 

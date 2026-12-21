@@ -675,7 +675,10 @@ window.openArModal = openArModal;
       let matText = p.material; if (p.size) matText += '\n' + p.size;
       detailMat.style.whiteSpace = 'pre-line'; detailMat.textContent = matText;
       const arBtn = document.getElementById('detail-ar-btn');
-      if (arBtn) arBtn.onclick = () => openArModal(currentList[currentIndex]);
+      if (arBtn) {
+        arBtn.style.display = p.arReady === false ? 'none' : '';
+        arBtn.onclick = p.arReady === false ? null : () => openArModal(currentList[currentIndex]);
+      }
       const contactBtn = document.querySelector('.detail-contact');
       const contactLabel = document.getElementById('detail-contact-label');
       if (contactBtn) {
@@ -962,7 +965,7 @@ window.openArModal = openArModal;
 
     var urlParams=new URLSearchParams(window.location.search), paintingParam=urlParams.get('painting');
     if (paintingParam) {
-      var targetIdx=paintings.findIndex(function(p){return p.img===paintingParam+'.jpg';});
+      var targetIdx=paintings.findIndex(function(p){return p.img.replace(/\.[^.]+$/, '')===paintingParam;});
       if (targetIdx!==-1) openDetail(paintings,targetIdx);
     }
   </script>

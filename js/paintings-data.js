@@ -109,4 +109,6 @@ const paintings = [
   { img: "0102.jpg", title: "The Silence Between Us",  	 price: 500, available: true,  material: "Acryl, Leinwand", size: "80x60x1,5 cm", colors: ["red", "bright"] },
   { img: "0103.jpg", title: "The Golden Passage",  	 price: 1050, available: true,  material: "Acryl, Leinwand", size: "80x120x1,5 cm", colors: ["gold", "dark"] },
   { img: "0104.jpg", title: "Portrait of Gold",  	 price: 900, available: true,  material: "Acryl, Leinwand", size: "100x100x1,5 cm", colors: ["gold", "dark"] },
+  { img: "0105.png", title: "When Giants Melt", price: 900, available: true, material: "Acryl, Leinwand", size: "120x60x1,5 cm", colors: ["blue", "green", "gold", "bright"] },
+  { img: "0106.png", title: "The Eye of the Sea", price: 1700, available: true, material: "Acryl, Leinwand", size: "100x100x1,5 cm", colors: ["blue", "green", "bright"] },
   ];
