@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<title>Color Art Munich — Ausstellung Bildaufkleber</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #e8e2d8;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+  }
+
+  .screen-only {
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .screen-only button {
+    padding: 8px 20px;
+    background: #7a5c38;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+  }
+  .screen-only button:hover { background: #5c4228; }
+  .screen-only .info {
+    font-size: 12px;
+    color: #888;
+    margin-left: auto;
+  }
+
+  .page {
+    background: #fff;
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto 20px;
+    padding: 8mm;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 4mm;
+    align-content: start;
+    page-break-after: always;
+  }
+
+  .sticker {
+    border: 1px solid #c8b89a;
+    background: #fffef8;
+    padding: 5mm 5mm 4mm;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    break-inside: avoid;
+  }
+  .sticker-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2.5px;
+    background: #7a5c38;
+  }
+  .sticker-body {
+    display: flex;
+    gap: 3.5mm;
+    align-items: flex-start;
+    margin-top: 0.8mm;
+  }
+  .sticker-text { flex: 1; min-width: 0; }
+  .sticker-id {
+    font-size: 11px;
+    color: #b0977a;
+    letter-spacing: 0.10em;
+    margin-bottom: 2.8mm;
+  }
+  .sticker-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: bold;
+    color: #2c1f0e;
+    line-height: 1.12;
+    margin-bottom: 1.5mm;
+    word-break: break-word;
+  }
+  .sticker-size {
+    font-size: 11.5px;
+    color: #7f684d;
+    margin-top: 4.8mm;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+  .sticker-medium {
+    font-size: 8.5px;
+    color: #9a8061;
+    margin-left: 1mm;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .sticker-qr { flex-shrink: 0; }
+  .sticker-qr img {
+    width: 22mm; height: 22mm;
+    display: block;
+  }
+  .sticker-qr-label {
+    font-size: 7.5px;
+    color: #b0977a;
+    text-align: center;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.7mm;
+  }
+  .sticker-divider {
+    height: 0.5px;
+    background: #d6c9a8;
+    margin: auto 0 2mm;
+  }
+  .sticker-footer {
+    font-size: 7.5px;
+    color: #b0977a;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media print {
+    body { background: none; padding: 0; }
+    .screen-only { display: none; }
+    .page { margin: 0; padding: 8mm; width: 210mm; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="screen-only">
+  <button onclick="window.print()">🖨 Drucken / Als PDF speichern</button>
+  <span class="info" id="count-info"></span>
+</div>
+
+<div id="pages"></div>
+
+<script>
+const paintings = [
+  {id:'0105', title:"When Giants Melt",     size:"120 × 60 cm"},
+  {id:'0106', title:"The Eye of the Sea",   size:"100 × 100 cm"},
+  {id:'0087', title:"Beneath the Surface",  size:"100 × 100 cm"},
+];
+
+const PER_PAGE = 10;
+const QR_BASE = 'https://api.qrserver.com/v1/create-qr-code/?size=88x88&color=2c1f0e&bgcolor=fffef8&data=';
+
+function stickerHTML(p) {
+  const url = 'https://www.colorartmuc.com/gallery.html?painting=' + p.id;
+  const qr  = QR_BASE + encodeURIComponent(url);
+  return `
+  <div class="sticker">
+    <div class="sticker-bar"></div>
+    <div class="sticker-body">
+      <div class="sticker-text">
+        <div class="sticker-id">Nr. ${p.id}</div>
+        <div class="sticker-title">${p.title}</div>
+        <div class="sticker-size">${p.size}<span class="sticker-medium">Acryl auf Leinwand &nbsp;·&nbsp; Unikat</span></div>
+      </div>
+      <div class="sticker-qr">
+        <img src="${qr}" alt="QR ${p.id}" />
+        <div class="sticker-qr-label">Online ansehen</div>
+      </div>
+    </div>
+    <div class="sticker-divider"></div>
+    <div class="sticker-footer">colorartmuc.com &nbsp;·&nbsp; @color_artmuc &nbsp;·&nbsp; Abstrakte Acrylmalerei</div>
+  </div>`;
+}
+
+function render() {
+  document.getElementById('count-info').textContent =
+    paintings.length + ' Aufkleber · ' + Math.ceil(paintings.length / PER_PAGE) + ' Seite';
+  let html = '';
+  for (let i = 0; i < paintings.length; i += PER_PAGE) {
+    html += '<div class="page">' + paintings.slice(i, i + PER_PAGE).map(stickerHTML).join('') + '</div>';
+  }
+  document.getElementById('pages').innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
