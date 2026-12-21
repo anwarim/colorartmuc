@@ -58,10 +58,10 @@
     .gallery-item.touched .painting-overlay { opacity: 1; }
     .overlay-title { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-style: italic; color: #fff; line-height: 1.2; }
     .overlay-price { font-size: 0.85rem; font-weight: 500; letter-spacing: 0.05em; color: var(--terracotta); }
-    .overlay-price.sold { color: #e8a0a0; }
+    .overlay-price.unavailable { color: #e8a0a0; }
     .overlay-price.reserved { color: #f0c49f; }
     .overlay-meta { font-size: 0.7rem; letter-spacing: 0.1em; color: rgba(255,255,255,0.55); text-transform: uppercase; }
-    .sold-badge {
+    .unavailable-badge {
       position: absolute; top: 12px; right: 12px;
       background: rgba(180,60,60,0.85); color: white;
       font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
@@ -240,7 +240,7 @@
     .detail-title { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 300; font-style: italic; color: var(--umber); line-height: 1.2; margin-bottom: 20px; }
     .detail-divider { width: 48px; height: 1px; background: var(--terracotta); margin-bottom: 22px; }
     .detail-price { font-size: 1.25rem; font-weight: 400; color: var(--terracotta); margin-bottom: 10px; }
-    .detail-price.sold { color: #b44040; }
+    .detail-price.unavailable { color: #b44040; }
     .detail-price.reserved { color: var(--terracotta-text); }
     .detail-material { font-size: 0.82rem; color: var(--text-light); line-height: 2; letter-spacing: 0.04em; }
     .detail-contact {
@@ -357,7 +357,7 @@
           <button class="filter-btn active" data-filter="all">Alle</button>
           <button class="filter-btn" data-filter="new">✦ Neu</button>
           <button class="filter-btn" data-filter="available">Verfügbar</button>
-          <button class="filter-btn" data-filter="sold">Nicht mehr verfügbar</button>
+          <button class="filter-btn" data-filter="unavailable">Nicht mehr verfügbar</button>
         </div>
       </div>
 
@@ -501,7 +501,7 @@ function openArModal(painting) {
   var isIos    = /iphone|ipad|ipod/i.test(navigator.userAgent);
   var isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
 
-  var priceText = painting.sold
+  var priceText = !painting.available
     ? 'Nicht mehr verfügbar'
     : painting.reserved
       ? 'Reserviert'
@@ -668,7 +668,7 @@ window.openArModal = openArModal;
       photoIndex = 0;
       detailTitle.textContent = p.title;
       detailCount.textContent = (index+1) + ' / ' + currentList.length;
-      if (p.sold) { detailPrice.textContent = 'Nicht mehr verfügbar'; detailPrice.className = 'detail-price sold'; }
+      if (!p.available) { detailPrice.textContent = 'Nicht mehr verfügbar'; detailPrice.className = 'detail-price unavailable'; }
       else if (p.reserved) { detailPrice.textContent = 'Reserviert'; detailPrice.className = 'detail-price reserved'; }
       else if (p.price > 0) { detailPrice.textContent = p.price.toLocaleString('de-DE') + ' €'; detailPrice.className = 'detail-price'; }
       else { detailPrice.textContent = 'Preis auf Anfrage'; detailPrice.className = 'detail-price'; }
@@ -679,7 +679,7 @@ window.openArModal = openArModal;
       const contactBtn = document.querySelector('.detail-contact');
       const contactLabel = document.getElementById('detail-contact-label');
       if (contactBtn) {
-        const canReserve = !p.sold && !p.reserved;
+        const canReserve = p.available && !p.reserved;
         contactBtn.href = 'contact.html?' + (canReserve ? 'type=reservation&' : '') + 'painting=' + encodeURIComponent(p.title);
         if (contactLabel) contactLabel.textContent = canReserve ? 'Unverbindlich reservieren' : 'Anfrage senden';
       }
@@ -834,26 +834,26 @@ window.openArModal = openArModal;
     }, {threshold:0.05});
 
     // ── Gallery: build ONCE, filter by show/hide (instant) ────
-    var orderedPaintings = shuffle(paintings.filter(function(p) { return !p.sold && !p.reserved; }))
-      .concat(shuffle(paintings.filter(function(p) { return !p.sold && p.reserved; })))
-      .concat(shuffle(paintings.filter(function(p) { return p.sold; })));
+    var orderedPaintings = shuffle(paintings.filter(function(p) { return p.available && !p.reserved; }))
+      .concat(shuffle(paintings.filter(function(p) { return p.available && p.reserved; })))
+      .concat(shuffle(paintings.filter(function(p) { return !p.available; })));
 
     function buildGallery() {
       grid.innerHTML = '';
       orderedPaintings.forEach(function(p, i) {
         var item = document.createElement('div');
         item.className = 'gallery-item fade-in';
-        item.dataset.sold   = p.sold ? 'true' : 'false';
+        item.dataset.available = p.available ? 'true' : 'false';
         item.dataset.reserved = p.reserved ? 'true' : 'false';
         item.dataset.colors = (p.colors||[]).join(',');
         item.dataset.price  = p.price;
         item.dataset.index  = paintings.indexOf(p);
-        var priceHTML = p.sold ? '<div class="overlay-price sold">Nicht mehr verfügbar</div>'
+        var priceHTML = !p.available ? '<div class="overlay-price unavailable">Nicht mehr verfügbar</div>'
           : p.reserved ? '<div class="overlay-price reserved">Reserviert</div>'
           : p.price > 0 ? '<div class="overlay-price">'+p.price.toLocaleString('de-DE')+' €</div>'
           : '<div class="overlay-price">Preis auf Anfrage</div>';
         var sizeHTML = '<div class="overlay-meta">'+p.material+(p.size?' · '+p.size:'')+' </div>';
-        item.innerHTML = (p.sold ? '<div class="sold-badge">Nicht mehr verfügbar</div>' : p.reserved ? '<div class="reserved-badge">Reserviert</div>' : '')
+        item.innerHTML = (!p.available ? '<div class="unavailable-badge">Nicht mehr verfügbar</div>' : p.reserved ? '<div class="reserved-badge">Reserviert</div>' : '')
           +'<img src="images/paintings/'+p.img+'" alt="'+p.title+'" loading="lazy" />'
           +'<div class="painting-overlay"><div class="overlay-title">'+p.title+'</div>'+priceHTML+sizeHTML+'</div>';
         item.addEventListener('click', function() { openDetail(orderedPaintings, i); });
@@ -881,18 +881,18 @@ window.openArModal = openArModal;
         });
         items.forEach(function(item) { grid.appendChild(item); });
         items.forEach(function(item) {
-          var sold   = item.dataset.sold === 'true';
+          var available = item.dataset.available === 'true';
           var reserved = item.dataset.reserved === 'true';
           var price  = parseInt(item.dataset.price)||0;
           var colors = item.dataset.colors ? item.dataset.colors.split(',') : [];
-          var show   = !sold && !reserved;
+          var show   = available && !reserved;
           if (activeColor!=='all' && !colors.includes(activeColor)) show=false;
           if (price>0 && (price<minPrice||price>maxPrice)) show=false;
           item.style.display = show ? '' : 'none';
           if (show) visible++;
         });
       } else {
-        // Restore the page-load shuffle: available works first, sold works second
+        // Restore the page-load shuffle: available works first, unavailable works second
         items.sort(function(a, b) {
           var ai = orderedPaintings.findIndex(function(p) { return paintings.indexOf(p) === parseInt(a.dataset.index); });
           var bi = orderedPaintings.findIndex(function(p) { return paintings.indexOf(p) === parseInt(b.dataset.index); });
@@ -900,15 +900,15 @@ window.openArModal = openArModal;
         });
         items.forEach(function(item) { grid.appendChild(item); });
         items.forEach(function(item) {
-          var sold   = item.dataset.sold === 'true';
+          var available = item.dataset.available === 'true';
           var reserved = item.dataset.reserved === 'true';
           var price  = parseInt(item.dataset.price)||0;
           var colors = item.dataset.colors ? item.dataset.colors.split(',') : [];
           var show   = true;
-          if (activeStatus==='available' && (sold || reserved)) show=false;
-          if (activeStatus==='sold'      && !sold) show=false;
+          if (activeStatus==='available' && (!available || reserved)) show=false;
+          if (activeStatus==='unavailable' && available) show=false;
           if (activeColor!=='all' && !colors.includes(activeColor)) show=false;
-          if (!sold && price>0 && (price<minPrice||price>maxPrice)) show=false;
+          if (available && price>0 && (price<minPrice||price>maxPrice)) show=false;
           item.style.display = show ? '' : 'none';
           if (show) visible++;
         });

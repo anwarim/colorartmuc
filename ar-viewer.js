@@ -24,7 +24,7 @@ function openArModal(painting) {
     + ';S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.google.ar.core')
     + ';end;';
 
-  const priceText = painting.sold
+  const priceText = !painting.available
     ? 'Nicht mehr verfügbar'
     : painting.price > 0
       ? painting.price.toLocaleString('de-DE') + ' \u20AC'
